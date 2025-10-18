@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Loan Approval System</title>
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(120deg, #6a11cb, #2575fc);
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      margin: 0;
+      padding: 40px 0;
+    }
+    .container {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 30px 40px;
+      border-radius: 15px;
+      width: 430px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    }
+    h1 {
+      text-align: center;
+      font-size: 24px;
+      margin-bottom: 10px;
+    }
+    .tabs {
+      display: flex;
+      justify-content: space-around;
+      background: rgba(255,255,255,0.15);
+      border-radius: 10px;
+      margin-bottom: 15px;
+      overflow: hidden;
+    }
+    .tab {
+      flex: 1;
+      padding: 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.3s;
+      font-weight: 500;
+    }
+    .tab.active {
+      background: #00ffcc;
+      color: #222;
+    }
+    section {
+      display: none;
+      animation: fadeIn 0.4s ease;
+    }
+    section.active {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from {opacity: 0; transform: translateY(10px);}
+      to {opacity: 1; transform: translateY(0);}
+    }
+    label {
+      display: block;
+      margin: 8px 0 5px;
+      font-weight: 500;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: none;
+      outline: none;
+      margin-bottom: 10px;
+    }
+    button {
+      width: 100%;
+      background: #00ffcc;
+      color: #222;
+      font-weight: bold;
+      border: none;
+      padding: 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    button:hover {
+      background: #02dba9;
+    }
+    .info-box {
+      background: rgba(255, 255, 255, 0.15);
+      padding: 15px 20px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+    .info-box h3 {
+      color: #00ffcc;
+    }
+    ul {
+      margin-left: 15px;
+      line-height: 1.6;
+    }
+    .result {
+      margin-top: 15px;
+      font-size: 18px;
+      text-align: center;
+      font-weight: 500;
+    }
+    .approved { color: #00ff9d; }
+    .rejected { color: #ff6161; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      color: white;
+    }
+    th, td {
+      border-bottom: 1px solid rgba(255,255,255,0.2);
+      padding: 8px;
+      text-align: center;
+    }
+    th {
+      color: #00ffcc;
+    }
+    .history-section {
+      background: rgba(255, 255, 255, 0.15);
+      padding: 15px;
+      border-radius: 10px;
+      max-height: 250px;
+      overflow-y: auto;
+    }
+    footer {
+      text-align: center;
+      font-size: 13px;
+      color: #ccc;
+      margin-top: 20px;
+      transition: 0.3s;
+    }
+    footer:hover {
+      color: #00ffcc;
+      transform: scale(1.05);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Loan Approval System</h1>
+    <div class="tabs">
+      <div class="tab active" onclick="showTab('about')">🏠 About</div>
+      <div class="tab" onclick="showTab('apply')">📝 Apply</div>
+      <div class="tab" onclick="showTab('history')">📊 History</div>
+    </div>
+    <section id="about" class="active">
+      <div class="info-box">
+        <h3>📘 About This System</h3>
+        <p>
+          This system helps determine whether a user qualifies for a loan based on multiple criteria including 
+          age, income, loan amount, credit score, and applicant type. 
+         
+        </p>
+        <h3>📋 Eligibility Rules</h3>
+        <ul>
+          <li>Age must be between <b>21 and 60 years</b>.</li>
+          <li>Minimum income: <b>PKR 25,000</b>.</li>
+          <li>Loan ≤ <b>15× income</b>.</li>
+          <li>Credit score ≥ <b>600</b>.</li>
+          <li><b>Students</b>: Loan ≤ <b>5× income</b>.</li>
+          <li><b>Entrepreneurs</b>: Credit score ≥ <b>650</b>.</li>
+        </ul>
+      </div>
+    </section>
+    <section id="apply">
+      <label>Name:</label>
+      <input type="text" id="name" placeholder="Enter your name">
+      <label>Age:</label>
+      <input type="number" id="age" placeholder="Enter your age">
+      <label>Applicant Type:</label>
+      <select id="type">
+        <option value="" disabled selected>Select type</option>
+        <option value="Student">Student</option>
+        <option value="Employee">Employee</option>
+        <option value="Entrepreneur">Entrepreneur</option>
+      </select>
+      <label>Monthly Income (PKR):</label>
+      <input type="number" id="income" placeholder="Enter your income">
+      <label>Loan Amount (PKR):</label>
+      <input type="number" id="loan" placeholder="Enter desired loan amount">
+      <label>Credit Score (300 - 850):</label>
+      <input type="number" id="credit" placeholder="Enter credit score">
+      <button onclick="checkEligibility()">Check Eligibility</button>
+      <div class="result" id="result"></div>
+    </section>
+    <section id="history">
+      <div class="history-section">
+        <h3>📊 Loan Application History</h3>
+        <table id="historyTable">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Type</th>
+              <th>Income</th>
+              <th>Loan</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+    <footer>Developed by Syed Shaji Abbas Naqvi — NED University</footer>
+  </div>
+  <script>
+    const historyTable = document.querySelector("#historyTable tbody");
+    function showTab(tabId) {
+      document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+      document.querySelectorAll('section').forEach(sec => sec.classList.remove('active'));
+      document.querySelector(`.tab[onclick*='${tabId}']`).classList.add('active');
+      document.getElementById(tabId).classList.add('active');
+    }
+    function checkEligibility() {
+      const name = document.getElementById('name').value.trim();
+      const age = parseInt(document.getElementById('age').value);
+      const type = document.getElementById('type').value;
+      const income = parseFloat(document.getElementById('income').value);
+      const loan = parseFloat(document.getElementById('loan').value);
+      const credit = parseInt(document.getElementById('credit').value);
+      const resultDiv = document.getElementById('result');
+      if (!name || !type || isNaN(age) || isNaN(income) || isNaN(loan) || isNaN(credit)) {
+        resultDiv.innerHTML = "⚠️ Please fill in all fields correctly.";
+        resultDiv.className = "result rejected";
+        return;
+      }
+      let approved = true;
+      if (age < 21 || age > 60) approved = false;
+      if (income < 25000) approved = false;
+      if (loan > income * 15) approved = false;
+      if (credit < 600) approved = false;
+      if (type === "Student" && loan > income * 5) approved = false;
+      if (type === "Entrepreneur" && credit < 650) approved = false;
+      const statusText = approved ? "Approved ✅" : "Rejected ❌";
+      resultDiv.innerHTML = `Result for ${name} (${type}): ${statusText}`;
+      resultDiv.className = approved ? "result approved" : "result rejected";
+      const row = document.createElement("tr");
+      row.innerHTML = `
+        <td>${name}</td>
+        <td>${type}</td>
+        <td>PKR ${income.toLocaleString()}</td>
+        <td>PKR ${loan.toLocaleString()}</td>
+        <td style="color:${approved ? '#00ff9d' : '#ff6161'};">${approved ? "Approved" : "Rejected"}</td>
+      `;
+      historyTable.appendChild(row);
+      document.getElementById('name').value = "";
+      document.getElementById('age').value = "";
+      document.getElementById('type').value = "";
+      document.getElementById('income').value = "";
+      document.getElementById('loan').value = "";
+      document.getElementById('credit').value = "";
+      showTab('history');
+    }
+  </script>
+</body>
+</html>
